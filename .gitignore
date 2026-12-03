@@ -1,10 +1,19 @@
+.gradle/
+build/
 out/
+.kotlin/
+!gradle/wrapper/gradle-wrapper.jar
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
 
 ### Eclipse ###
-.apt_generated
 .classpath
-.factorypath
 .project
+.settings/
 
 ### VS Code ###
 .vscode/
