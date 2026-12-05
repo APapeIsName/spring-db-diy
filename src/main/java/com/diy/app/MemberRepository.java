@@ -7,67 +7,120 @@ import java.sql.SQLException;
 
 public class MemberRepository {
 
-    public MemberRepository(final Connection conn) throws SQLException {
-        final String sql = "create table member (" +
-                "id long AUTO_INCREMENT PRIMARY KEY, " +
-                "memberId VARCHAR(30) UNIQUE, " +
-                "money int" +
-                ");";
-        conn.prepareStatement(sql).execute();
-    }
+    public MemberRepository(final DataSource dataSource) {
+        try {
+            Connection conn = dataSource.getConnection();
 
-    public Member findById(final Connection conn, final Long id) throws SQLException {
-        final String sql =
-                "select * from member m where m.id = ?";
-
-        PreparedStatement preparedStatement = conn.prepareStatement(sql);
-        preparedStatement.setLong(1, id);
-
-        ResultSet resultSet = preparedStatement.executeQuery();
-
-        String memberId = null;
-        Integer money = null;
-        while (resultSet.next()) {
-            memberId = resultSet.getNString("memberId");
-            money = resultSet.getInt("money");
+            final String sql = "create table member (" +
+                    "id long AUTO_INCREMENT PRIMARY KEY, " +
+                    "memberId VARCHAR(30) UNIQUE, " +
+                    "money int" +
+                    ");";
+            conn.prepareStatement(sql).execute();
+        } catch (SQLException e) {
+            System.out.println("MemberRepository 생성 중 실패. 메시지: " + e.getMessage());
         }
-
-        resultSet.close();
-        return new Member(memberId, money);
     }
 
-    public void save(final Connection conn, final Member member) throws SQLException {
-        final String sql =
-                "insert into member(memberId, money) " +
-                        "values (?, ?)";
+    public Member findById(final DataSource dataSource, final Long id) throws SQLException {
+        ResultSet resultSet = null;
+        PreparedStatement preparedStatement = null;
+        Connection conn = null;
+        try {
+            conn = dataSource.getConnection();
 
-        PreparedStatement preparedStatement = conn.prepareStatement(sql);
-        preparedStatement.setString(1, member.getMemberId());
-        preparedStatement.setInt(2, member.getMoney());
-        preparedStatement.execute();
-        conn.commit();
+            final String sql =
+                    "select * from member m where m.id = ?";
+
+            preparedStatement = conn.prepareStatement(sql);
+            preparedStatement.setLong(1, id);
+
+            resultSet = preparedStatement.executeQuery();
+
+            String memberId = null;
+            Integer money = null;
+            while (resultSet.next()) {
+                memberId = resultSet.getNString("memberId");
+                money = resultSet.getInt("money");
+            }
+
+            return new Member(memberId, money);
+        } catch (SQLException e) {
+            System.out.println("MemberRepository 생성 중 실패. 메시지: " + e.getMessage());
+        } finally {
+            if (resultSet != null) resultSet.close();
+            if (preparedStatement != null) preparedStatement.close();
+            if (conn != null) conn.close();
+        }
+        return null;
     }
 
-    public void update(final Connection conn, Long id, String memberId, int money) throws SQLException {
-        final String sql =
-                "update member " +
-                        "set memberId = ?, money = ?" +
-                        "where id = ?";
+    public void save(final DataSource dataSource, final Member member) throws SQLException {
+        PreparedStatement preparedStatement = null;
+        Connection conn = null;
+        try {
+            conn = dataSource.getConnection();
 
-        PreparedStatement preparedStatement = conn.prepareStatement(sql);
-        preparedStatement.setString(1, memberId);
-        preparedStatement.setInt(2, money);
-        preparedStatement.setLong(3, id);
-        preparedStatement.execute();
-        conn.commit();
+            final String sql =
+                    "insert into member(memberId, money) " +
+                            "values (?, ?)";
+
+            preparedStatement = conn.prepareStatement(sql);
+            preparedStatement.setString(1, member.getMemberId());
+            preparedStatement.setInt(2, member.getMoney());
+            preparedStatement.execute();
+            conn.commit();
+        } catch (SQLException e) {
+            System.out.println("MemberRepository save 중 실패. 메시지: " + e.getMessage());
+        } finally {
+            if (preparedStatement != null) preparedStatement.close();
+            if (conn != null) conn.close();
+        }
     }
 
-    public void delete(final Connection conn, Long id) throws SQLException {
-        final String sql = "delete from member where id = ?";
+    public void update(final DataSource dataSource, Long id, String memberId, int money) throws SQLException {
+        PreparedStatement preparedStatement = null;
+        Connection conn = null;
+        try {
+            conn = dataSource.getConnection();
 
-        PreparedStatement preparedStatement = conn.prepareStatement(sql);
-        preparedStatement.setLong(1, id);
-        preparedStatement.execute();
-        conn.commit();
+            final String sql =
+                    "update member " +
+                            "set memberId = ?, money = ?" +
+                            "where id = ?";
+
+            preparedStatement = conn.prepareStatement(sql);
+            preparedStatement.setString(1, memberId);
+            preparedStatement.setInt(2, money);
+            preparedStatement.setLong(3, id);
+            preparedStatement.execute();
+            conn.commit();
+        } catch (SQLException e) {
+            System.out.println("MemberRepository update 중 실패. 메시지: " + e.getMessage());
+        } finally {
+            if (preparedStatement != null) preparedStatement.close();
+            if (conn != null) conn.close();
+        }
+    }
+
+    public void delete(final DataSource dataSource, Long id) throws SQLException {
+        PreparedStatement preparedStatement = null;
+        Connection conn = null;
+
+        try {
+            conn = dataSource.getConnection();
+
+            final String sql = "delete from member where id = ?";
+
+            preparedStatement = conn.prepareStatement(sql);
+            preparedStatement.setLong(1, id);
+            preparedStatement.execute();
+            conn.commit();
+        } catch (SQLException e) {
+            System.out.println("MemberRepository delete 중 실패. 메시지: " + e.getMessage());
+        } finally {
+            if (preparedStatement != null) preparedStatement.close();
+            if (conn != null) conn.close();
+        }
     }
 }

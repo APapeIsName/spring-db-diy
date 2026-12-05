@@ -15,36 +15,21 @@ public class DiyDbApplication {
         final ApplicationContext applicationContext = new ApplicationContext("com.diy");
         applicationContext.initialize();
 
-        final String url = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1";
-        final String username = "sa";
-        final String password = "";
-        Connection connection = null;
+        DriverManagerDataSource dataSource = new DriverManagerDataSource();
 
-        JdbcConnector jdbcConnector = JdbcConnector.getInstance();
+        MemberRepository memberRepository = new MemberRepository(dataSource);
 
-        try {
-            jdbcConnector.connect(url, username, password);
-            connection = jdbcConnector.getConnection();
+        memberRepository.save(dataSource, new Member("firstman", 10));
+        Member memberBeforeUpdate = memberRepository.findById(dataSource, 1L);
+        System.out.println(memberBeforeUpdate);
 
-            MemberRepository memberRepository = new MemberRepository(jdbcConnector.getConnection());
+        memberRepository.update(dataSource, 1L, "first_man", 1000);
+        Member memberAfterUpdate = memberRepository.findById(dataSource, 1L);
+        System.out.println(memberAfterUpdate);
 
-            memberRepository.save(connection, new Member("firstman", 10));
-            Member memberBeforeUpdate = memberRepository.findById(connection, 1L);
-            System.out.println(memberBeforeUpdate);
-
-            memberRepository.update(connection, 1L, "first_man", 1000);
-            Member memberAfterUpdate = memberRepository.findById(connection, 1L);
-            System.out.println(memberAfterUpdate);
-
-            memberRepository.delete(connection, 1L);
-//            Member memberAfterDelete = memberRepository.findById(connection, 1L);
-//            System.out.println(memberAfterDelete);
-
-        } catch (SQLException e) {
-            System.out.println("SQL Exception: " + e.getMessage());
-        } finally {
-            if (connection != null) connection.close();
-        }
+        memberRepository.delete(dataSource, 1L);
+//        Member memberAfterDelete = memberRepository.findById(dataSource, 1L);
+//        System.out.println(memberAfterDelete);
 
         System.out.println("컨테이너 초기화 완료");
     }
